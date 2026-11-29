@@ -1,176 +1,652 @@
+
+import { useState } from 'react'
 import './App.css'
 import tahilynPhoto from './assets/tahilyn-portfolio.png'
 
+const projectImages = import.meta.glob<string>(
+  './assets/projects/*.png',
+  { eager: true, import: 'default' }
+)
+
+const filters = [
+  'Todos',
+  'Desarrollo web',
+  'Videojuegos',
+  'QA e IA',
+] as const
+
+type Filter = typeof filters[number]
+
+/* =========================================
+   TECNOLOGÍAS
+========================================= */
+
+const skillGroups = [
+  {
+    title: 'Desarrollo de software',
+    technologies: [
+      { name: 'HTML5', icon: 'html5/html5-original' },
+      { name: 'CSS3', icon: 'css3/css3-original' },
+      { name: 'JavaScript', icon: 'javascript/javascript-original' },
+      { name: 'TypeScript', icon: 'typescript/typescript-original' },
+      { name: 'React', icon: 'react/react-original' },
+      { name: 'Python', icon: 'python/python-original' },
+    ],
+  },
+  {
+    title: 'Quality Assurance',
+    technologies: [
+      { name: 'Postman', icon: 'postman/postman-original' },
+      { name: 'API Testing', icon: '' },
+      { name: 'REST APIs', icon: '' },
+      { name: 'Swagger', icon: 'swagger/swagger-original' },
+      { name: 'OpenAPI', icon: '' },
+      { name: 'Mobile Testing', icon: '' },
+      { name: 'Test Cases', icon: '' },
+      { name: 'Bug Reporting', icon: '' },
+      { name: 'JSON', icon: 'json/json-original' },
+    ],
+  },
+  {
+    title: 'Herramientas de desarrollo',
+    technologies: [
+      { name: 'Git', icon: 'git/git-original' },
+      { name: 'GitHub', icon: 'github/github-original' },
+      { name: 'VS Code', icon: 'vscode/vscode-original' },
+      { name: 'Vite', icon: 'vitejs/vitejs-original' },
+      { name: 'npm', icon: 'npm/npm-original-wordmark' },
+      { name: 'Netlify', icon: 'netlify/netlify-original' },
+    ],
+  },
+]
+
+/* =========================================
+   EXPERIENCIA TÉCNICA
+========================================= */
+
+const experiences = [
+  {
+    title: 'QA Testing & API Documentation',
+    category: 'QUALITY ASSURANCE',
+    description:
+      'Experiencia práctica en validación funcional de APIs REST, flujos de onboarding, documentación técnica y aseguramiento de la calidad de software.',
+    activities: [
+      'Pruebas manuales de APIs',
+      'Validación de respuestas JSON',
+      'Escenarios positivos y negativos',
+      'Documentación de endpoints',
+      'Evidencias de pruebas',
+    ],
+    technologies: [
+      'Postman',
+      'Swagger',
+      'OpenAPI',
+      'REST APIs',
+      'HTTP',
+    ],
+  },
+  {
+    title: 'Software Development',
+    category: 'DESARROLLO',
+    description:
+      'Desarrollo de proyectos personales y colaborativos, creación de aplicaciones web, interfaces responsivas y mantenimiento de soluciones digitales.',
+    activities: [
+      'Desarrollo frontend',
+      'Diseño de interfaces',
+      'Control de versiones',
+      'Despliegue de aplicaciones',
+      'Resolución de errores',
+    ],
+    technologies: [
+      'React',
+      'JavaScript',
+      'TypeScript',
+      'Git',
+      'GitHub',
+    ],
+  },
+  {
+    title: 'Game Development',
+    category: 'VIDEOJUEGOS',
+    description:
+      'Participación en proyectos colaborativos de videojuegos, con interés en la jugabilidad, validación funcional y mejora de la experiencia del usuario.',
+    activities: [
+      'Proyectos colaborativos',
+      'Evaluación de jugabilidad',
+      'Pruebas funcionales',
+      'Mejora de interfaces',
+    ],
+    technologies: [
+      'Game Development',
+      'QA Testing',
+      'UI/UX',
+    ],
+  },
+]
+
+/* =========================================
+   PROYECTOS
+========================================= */
+
+type Project = {
+  title: string
+  initials: string
+  category: string
+  filter: Exclude<Filter, 'Todos'>
+  description: string
+  technologies: string[]
+  status: string
+  image?: string
+  promotional?: boolean
+  collaboration?: string
+  github?: string
+  demo?: string
+}
+
+const projects: Project[] = [
+  {
+    title: 'ChessBattles',
+    initials: 'CB',
+    category: 'VIDEOJUEGO',
+    filter: 'Videojuegos',
+    description:
+      'Videojuego de ajedrez con modalidades 2D y 3D, inteligencia artificial y funcionalidades multijugador en desarrollo.',
+    technologies: [
+      'Game Development',
+      'QA Testing',
+      'Multiplayer',
+    ],
+    status: 'En desarrollo',
+    image: 'chessbattles.png',
+    promotional: true,
+    collaboration: 'En colaboración con Edgar Gómez',
+    demo: 'https://xchessbattles.netlify.app/',
+  },
+  {
+    title: 'MindCircuit',
+    initials: 'MC',
+    category: 'VIDEOJUEGO',
+    filter: 'Videojuegos',
+    description:
+      'Rompecabezas visual que desafía los reflejos, la concentración y el pensamiento estratégico mediante la conexión de nodos de energía.',
+    technologies: [
+      'React',
+      'TypeScript',
+      'Vite',
+      'Tailwind CSS',
+      'Supabase',
+    ],
+    status: 'En actualización',
+    image: 'mindcircuit.png',
+    promotional: true,
+    collaboration: 'En colaboración con Edgar Gómez',
+    demo: 'https://mindcircuit.netlify.app/',
+  },
+  {
+    title: 'Generative Mobile Art',
+    initials: 'GA',
+    category: 'CREATIVE CODING',
+    filter: 'Desarrollo web',
+    description:
+      'Experiencia web interactiva que genera composiciones artísticas animadas mediante patrones, partículas y colores dinámicos.',
+    technologies: [
+      'HTML',
+      'CSS',
+      'JavaScript',
+      'Creative Coding',
+    ],
+    status: 'Completado',
+    image: 'generative-mobile-art.png',
+    promotional: true,
+    github: 'https://github.com/Lumbsden/generative-mobile-art',
+    demo: 'https://lumbsden.github.io/generative-mobile-art/',
+  },
+  {
+    title: 'TestPilot AI',
+    initials: 'AI',
+    category: 'QA / INTELIGENCIA ARTIFICIAL',
+    filter: 'QA e IA',
+    description:
+      'Prototipo para crear y organizar casos de prueba, registrar resultados y exportar información. La integración de inteligencia artificial está pendiente.',
+    technologies: [
+      'React',
+      'TypeScript',
+      'Node.js',
+      'QA Testing',
+    ],
+    status: 'Prototipo de hackathon',
+    image: 'testpilot-ai.png',
+    github: 'https://github.com/Lumbsden/testpilot-ai',
+  },
+  {
+    title: 'Medicitas',
+    initials: 'MD',
+    category: 'HEALTHTECH',
+    filter: 'Desarrollo web',
+    description:
+      'Sistema de gestión de citas médicas que facilita la consulta de disponibilidad, la reserva de citas y la administración de clínicas.',
+    technologies: [
+      'Cloudflare',
+      'D1',
+      'Drizzle ORM',
+    ],
+    status: 'En pausa',
+    image: 'medicitas.png',
+  },
+  {
+    title: 'NexoTerritorio',
+    initials: 'NT',
+    category: 'SOFTWARE',
+    filter: 'Desarrollo web',
+    description:
+      'Proyecto tecnológico orientado al desarrollo de soluciones digitales y la construcción de un producto mínimo viable.',
+    technologies: [
+      'MVP',
+      'Software Development',
+    ],
+    status: 'Pendiente de actualización',
+    image: 'nexoterritorio.png',
+  },
+  {
+    title: 'LumbsdenStore',
+    initials: 'LS',
+    category: 'E-COMMERCE',
+    filter: 'Desarrollo web',
+    description:
+      'Tienda web con catálogo de productos, páginas de detalle, selección de cantidades y carrito de compras persistente.',
+    technologies: [
+      'HTML',
+      'CSS',
+      'JavaScript',
+      'LocalStorage',
+    ],
+    status: 'En actualización',
+    image: 'lumbsdenstore.png',
+  },
+  {
+    title: 'API Testing',
+    initials: 'QA',
+    category: 'QUALITY ASSURANCE',
+    filter: 'QA e IA',
+    description:
+      'Caso de estudio sobre validación de APIs REST, códigos HTTP, respuestas JSON, escenarios de prueba y reporte de defectos.',
+    technologies: [
+      'Postman',
+      'REST API',
+      'JSON',
+      'QA',
+    ],
+    status: 'Caso de estudio en preparación',
+    image: 'api-testing.png',
+  },
+]
+
+const navigation = [
+  { title: 'Inicio', href: '#inicio' },
+  { title: 'Tecnologías', href: '#skills' },
+  { title: 'Proyectos', href: '#proyectos' },
+  { title: 'Sobre mí', href: '#sobre-mi' },
+  { title: 'Experiencia', href: '#experiencia' },
+  { title: 'Contacto', href: '#contacto' },
+]
+
 function App() {
+  const [activeFilter, setActiveFilter] =
+    useState<Filter>('Todos')
+
+  const visibleProjects =
+    activeFilter === 'Todos'
+      ? projects
+      : projects.filter(
+          (project) => project.filter === activeFilter
+        )
+
   return (
     <main>
-      <section className="hero">
-        <nav className="navbar">
-          <div className="logo">TL.</div>
+
+      {/* INICIO */}
+
+      <section className="hero" id="inicio">
+
+        <nav
+          className="navbar"
+          aria-label="Navegación principal"
+        >
+          <a href="#inicio" className="logo">
+            TL.
+          </a>
 
           <div className="nav-links">
-            <a href="#inicio">Inicio</a>
-            <a href="#sobre-mi">Sobre mí</a>
-            <a href="#skills">Habilidades</a>
-            <a href="#proyectos">Proyectos</a>
-            <a href="#contacto">Contacto</a>
+            {navigation.map((item) => (
+              <a key={item.href} href={item.href}>
+                {item.title}
+              </a>
+            ))}
           </div>
         </nav>
 
         <div className="hero-content">
+
           <div className="hero-text">
+
             <p className="hello">Hola, soy</p>
 
-            <h1>Tahilyn Lumbsden</h1>
+            <h1>
+              Tahilyn <span>Lumbsden</span>
+            </h1>
 
-            <h2>QA Tester & Junior Software Developer</h2>
+            <h2
+              className="professional-title"
+              translate="no"
+            >
+              Software Developer <span>&</span> QA Tester
+            </h2>
 
             <p className="description">
-              Creo, pruebo y mejoro experiencias digitales. Me especializo
-              en testing de APIs y desarrollo web, combinando control de
-              calidad con desarrollo de software.
+              Desarrollo soluciones tecnológicas combinando
+              programación, control de calidad e innovación.
+              Trabajo en aplicaciones web, testing de software,
+              videojuegos y proyectos colaborativos, con un
+              enfoque en la mejora continua, la funcionalidad
+              y la experiencia del usuario.
             </p>
 
             <div className="buttons">
-              <a href="#proyectos" className="primary-button">
-                Ver proyectos
+
+              <a
+                href="#proyectos"
+                className="primary-button"
+              >
+                Ver proyectos ↗
               </a>
 
               <a
                 href="https://github.com/Lumbsden"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="secondary-button"
               >
                 GitHub
               </a>
+
             </div>
           </div>
 
-         <div className="hero-photo-wrapper">
-  <div className="hero-photo-glow"></div>
+          <div className="hero-photo-wrapper">
 
-  <img
-    src={tahilynPhoto}
-    alt="Tahilyn Lumbsden"
-    className="hero-photo"
-  />
-</div>
+            <div
+              className="hero-photo-glow"
+              aria-hidden="true"
+            />
+
+            <img
+              src={tahilynPhoto}
+              alt="Fotografía profesional de Tahilyn Lumbsden"
+              className="hero-photo"
+            />
+
+          </div>
         </div>
       </section>
-      <section className="projects" id="proyectos">
+
+
+      {/* TECNOLOGÍAS */}
+
+      <section className="skills" id="skills">
+
         <div className="section-header">
-          <span className="section-number">03.</span>
-          <p className="section-tag">PROYECTOS</p>
+          <span className="section-number">01.</span>
+          <p className="section-tag">TECNOLOGÍAS</p>
         </div>
 
-        <div className="projects-heading">
+        <div className="skills-intro">
+
           <h2>
-            Proyectos donde convierto
-            <span> aprendizaje en práctica.</span>
+            Tecnologías que utilizo
+            <span> para construir soluciones.</span>
           </h2>
 
           <p>
-            Una selección de proyectos donde aplico desarrollo, resolución de
-            problemas y control de calidad.
+            Combino herramientas de desarrollo,
+            metodologías de control de calidad
+            y tecnologías modernas para crear
+            y validar productos digitales.
           </p>
+
+        </div>
+
+        <div className="skills-grid">
+
+          {skillGroups.map((group, index) => (
+            <article
+              className="skill-group"
+              key={group.title}
+            >
+
+              <span className="skill-group-number">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+
+              <h3>{group.title}</h3>
+
+              <div className="skill-tags">
+
+                {group.technologies.map((technology) => (
+                  <span key={technology.name}>
+
+                    {technology.icon && (
+                      <img
+                        src={`https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/${technology.icon}.svg`}
+                        alt=""
+                        width="24"
+                        height="24"
+                        loading="lazy"
+                        className={
+                          technology.name === 'GitHub'
+                            ? 'github-icon'
+                            : ''
+                        }
+                        onError={(event) => {
+                          event.currentTarget.hidden = true
+                        }}
+                      />
+                    )}
+
+                    {technology.name}
+
+                  </span>
+                ))}
+
+              </div>
+            </article>
+          ))}
+
+        </div>
+      </section>
+
+
+      {/* PROYECTOS */}
+
+      <section className="projects" id="proyectos">
+
+        <div className="section-header">
+          <span className="section-number">02.</span>
+          <p className="section-tag">PORTAFOLIO</p>
+        </div>
+
+        <div className="projects-heading">
+
+          <h2>
+            Ideas convertidas en
+            <span> proyectos reales.</span>
+          </h2>
+
+          <p>
+            Explora mis proyectos personales y colaborativos
+            en desarrollo de software, videojuegos,
+            inteligencia artificial y Quality Assurance.
+          </p>
+
+        </div>
+
+        <div className="project-toolbar">
+
+          <div
+            className="project-filters"
+            role="group"
+            aria-label="Filtrar proyectos"
+          >
+
+            {filters.map((filter) => (
+              <button
+                type="button"
+                key={filter}
+                aria-pressed={activeFilter === filter}
+                className={`filter-button ${
+                  activeFilter === filter ? 'active' : ''
+                }`}
+                onClick={() => setActiveFilter(filter)}
+              >
+                {filter}
+              </button>
+            ))}
+
+          </div>
+
+          <p className="project-count" aria-live="polite">
+            {visibleProjects.length} proyectos
+          </p>
+
         </div>
 
         <div className="projects-grid">
 
-          <article className="project-card">
-            <div className="project-top">
-              <span className="project-number">01</span>
-              <span className="project-type">WEB APP</span>
-            </div>
+          {visibleProjects.map((project) => {
+            const imageUrl = project.image
+              ? projectImages[
+                  `./assets/projects/${project.image}`
+                ]
+              : undefined
 
-            <h3>Generative Mobile Art</h3>
-
-            <p>
-              Aplicación web interactiva que genera composiciones visuales
-              diseñadas para dispositivos móviles.
-            </p>
-
-            <div className="project-technologies">
-              <span>HTML</span>
-              <span>CSS</span>
-              <span>JavaScript</span>
-              <span>GitHub Pages</span>
-            </div>
-
-            <div className="project-links">
-              <a
-                href="https://github.com/Lumbsden/generative-mobile-art"
-                target="_blank"
-                rel="noreferrer"
+            return (
+              <article
+                className="project-card"
+                key={project.title}
               >
-                Ver código →
-              </a>
-            </div>
-          </article>
 
-          <article className="project-card">
-            <div className="project-top">
-              <span className="project-number">02</span>
-              <span className="project-type">E-COMMERCE</span>
-            </div>
+                <div className="project-image-wrapper">
 
-            <h3>LumbsdenStore</h3>
+                  {imageUrl ? (
+                    <img
+                      src={imageUrl}
+                      alt={`Portada de ${project.title}`}
+                      className="project-image"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="project-placeholder">
+                      <strong>{project.initials}</strong>
+                      <span>{project.title}</span>
+                    </div>
+                  )}
 
-            <p>
-              Tienda web con catálogo de productos, páginas de detalle,
-              selección de cantidades y carrito persistente mediante
-              almacenamiento local.
-            </p>
+                  <span className="project-category">
+                    {project.category}
+                  </span>
 
-            <div className="project-technologies">
-              <span>HTML</span>
-              <span>CSS</span>
-              <span>JavaScript</span>
-              <span>LocalStorage</span>
-            </div>
+                  {imageUrl && project.promotional && (
+                    <span className="concept-label">
+                      Imagen promocional
+                    </span>
+                  )}
 
-            <div className="project-links">
-              <span>Repositorio próximamente</span>
-            </div>
-          </article>
+                </div>
 
-          <article className="project-card">
-            <div className="project-top">
-              <span className="project-number">03</span>
-              <span className="project-type">QA / API</span>
-            </div>
+                <div className="project-body">
 
-            <h3>API Testing</h3>
+                  <div className="project-status">
+                    <span
+                      className="status-dot"
+                      aria-hidden="true"
+                    />
+                    {project.status}
+                  </div>
 
-            <p>
-              Caso de estudio enfocado en validación de APIs REST, pruebas de
-              endpoints, códigos HTTP, respuestas JSON y documentación de
-              escenarios de prueba.
-            </p>
+                  <h3>{project.title}</h3>
 
-            <div className="project-technologies">
-              <span>Postman</span>
-              <span>REST API</span>
-              <span>JSON</span>
-              <span>QA Testing</span>
-            </div>
+                  {project.collaboration && (
+                    <p className="collaboration">
+                      {project.collaboration}
+                    </p>
+                  )}
 
-            <div className="project-links">
-              <span>Caso de estudio en preparación</span>
-            </div>
-          </article>
+                  <p className="project-description">
+                    {project.description}
+                  </p>
+
+                  <div className="project-technologies">
+
+                    {project.technologies.map((technology) => (
+                      <span key={technology}>
+                        {technology}
+                      </span>
+                    ))}
+
+                  </div>
+
+                  <div className="project-links">
+
+                    {project.demo && (
+                      <a
+                        href={project.demo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-demo"
+                      >
+                        {project.filter === 'Videojuegos'
+                          ? 'Jugar ahora ↗'
+                          : 'Ver proyecto ↗'}
+                      </a>
+                    )}
+
+                    {project.github && (
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-code"
+                      >
+                        Ver código ↗
+                      </a>
+                    )}
+
+                    {!project.demo && !project.github && (
+                      <span className="project-pending">
+                        Más información próximamente
+                      </span>
+                    )}
+
+                  </div>
+                </div>
+              </article>
+            )
+          })}
 
         </div>
       </section>
-      
+
+
+      {/* SOBRE MÍ */}
+
       <section className="about" id="sobre-mi">
+
         <div className="section-header">
-          <span className="section-number">01.</span>
+          <span className="section-number">03.</span>
           <p className="section-tag">SOBRE MÍ</p>
         </div>
 
         <div className="about-content">
+
           <div>
             <h2>
               Aprendo construyendo,
@@ -179,96 +655,195 @@ function App() {
           </div>
 
           <div className="about-text">
+
             <p>
-              Estoy desarrollando mi carrera profesional en tecnología con
-              enfoque en control de calidad, testing de APIs y desarrollo de
-              software.
+              Soy desarrolladora de software y QA Tester
+              en constante formación, apasionada por la
+              tecnología, la creatividad y la resolución
+              de problemas.
             </p>
 
             <p>
-              Me caracterizo por aprender mediante la práctica: investigar,
-              construir soluciones, detectar problemas, probar diferentes
-              escenarios y comprender la causa de los errores.
+              Mi perfil combina desarrollo de aplicaciones,
+              aseguramiento de la calidad y documentación
+              técnica. Me interesa comprender los sistemas
+              desde su construcción hasta su validación.
             </p>
 
             <p>
-              Mi objetivo es seguir creciendo como profesional de tecnología,
-              participando en proyectos reales donde pueda aportar desde QA y
-              continuar desarrollando mis habilidades como desarrolladora.
+              Actualmente trabajo en proyectos personales
+              y colaborativos relacionados con desarrollo
+              web, videojuegos e inteligencia artificial.
             </p>
+
+            <p>
+              Mi objetivo es continuar creciendo dentro
+              de la industria tecnológica, fortaleciendo
+              mis competencias y aportando soluciones
+              funcionales, confiables y bien estructuradas.
+            </p>
+
           </div>
         </div>
       </section>
-      <section className="skills" id="skills">
+
+
+      {/* EXPERIENCIA TÉCNICA */}
+
+      <section className="skills" id="experiencia">
+
         <div className="section-header">
-          <span className="section-number">02.</span>
-          <p className="section-tag">HABILIDADES</p>
+          <span className="section-number">04.</span>
+          <p className="section-tag">EXPERIENCIA TÉCNICA</p>
         </div>
 
         <div className="skills-intro">
+
           <h2>
-            Herramientas que uso para
-            <span> construir y validar software.</span>
+            Construyendo experiencia
+            <span> a través de la práctica.</span>
           </h2>
 
           <p>
-            Mi perfil combina control de calidad con desarrollo. Esto me permite
-            analizar productos desde dos perspectivas: cómo se construyen y cómo
-            deben probarse.
+            Mi trayectoria tecnológica combina desarrollo,
+            pruebas de software, documentación técnica
+            y participación en proyectos colaborativos.
           </p>
+
         </div>
 
-        <div className="skills-grid">
-          <article className="skill-group">
-            <span className="skill-group-number">01</span>
-            <h3>QA & Testing</h3>
+        <div className="projects-grid">
+
+          {experiences.map((experience) => (
+            <article
+              className="project-card"
+              key={experience.title}
+            >
+
+              <div className="project-body">
+
+                <div className="project-status">
+                  <span
+                    className="status-dot"
+                    aria-hidden="true"
+                  />
+                  {experience.category}
+                </div>
+
+                <h3>{experience.title}</h3>
+
+                <p className="project-description">
+                  {experience.description}
+                </p>
+
+                <ul
+                  style={{
+                    color: '#aaa6b8',
+                    fontSize: '0.9rem',
+                    lineHeight: '1.9',
+                    paddingLeft: '20px',
+                    marginTop: '20px',
+                  }}
+                >
+                  {experience.activities.map((activity) => (
+                    <li key={activity}>{activity}</li>
+                  ))}
+                </ul>
+
+                <div
+                  className="project-technologies"
+                  style={{ marginTop: 'auto', paddingTop: '20px' }}
+                >
+                  {experience.technologies.map((technology) => (
+                    <span key={technology}>
+                      {technology}
+                    </span>
+                  ))}
+                </div>
+
+              </div>
+            </article>
+          ))}
+
+        </div>
+
+        <p
+          style={{
+            color: '#aaa6b8',
+            fontSize: '0.85rem',
+            lineHeight: '1.7',
+            marginTop: '28px',
+          }}
+        >
+          La información presentada describe competencias
+          técnicas generales y respeta la confidencialidad
+          de los proyectos profesionales.
+        </p>
+
+      </section>
+
+
+      {/* FORMACIÓN CONTINUA */}
+
+      <section className="about" id="formacion">
+
+        <div className="section-header">
+          <span className="section-number">05.</span>
+          <p className="section-tag">FORMACIÓN CONTINUA</p>
+        </div>
+
+        <div className="about-content">
+
+          <div>
+            <h2>
+              El aprendizaje
+              <span> nunca se detiene.</span>
+            </h2>
+          </div>
+
+          <div className="about-text">
+
+            <p>
+              Mantengo un enfoque de aprendizaje continuo
+              mediante proyectos prácticos, investigación
+              y exploración de nuevas tecnologías.
+            </p>
+
+            <p>
+              Actualmente busco fortalecer mis conocimientos
+              en desarrollo de software, automatización de
+              pruebas, inteligencia artificial y buenas
+              prácticas de calidad.
+            </p>
 
             <div className="skill-tags">
-              <span>Postman</span>
+              <span>Software Engineering</span>
+              <span>Test Automation</span>
+              <span>Artificial Intelligence</span>
               <span>API Testing</span>
-              <span>REST APIs</span>
-              <span>Test Cases</span>
-              <span>Bug Reporting</span>
-              <span>HTTP</span>
+              <span>Game Development</span>
+              <span>Cybersecurity</span>
             </div>
-          </article>
 
-          <article className="skill-group">
-            <span className="skill-group-number">02</span>
-            <h3>Desarrollo</h3>
-
-            <div className="skill-tags">
-              <span>HTML</span>
-              <span>CSS</span>
-              <span>JavaScript</span>
-              <span>TypeScript</span>
-              <span>React</span>
-              <span>Python</span>
-            </div>
-          </article>
-
-          <article className="skill-group">
-            <span className="skill-group-number">03</span>
-            <h3>Herramientas</h3>
-
-            <div className="skill-tags">
-              <span>Git</span>
-              <span>GitHub</span>
-              <span>Visual Studio Code</span>
-              <span>npm</span>
-              <span>Vite</span>
-            </div>
-          </article>
+          </div>
         </div>
       </section>
+
+
+      {/* CONTACTO */}
+
       <section className="contact" id="contacto">
+
         <div className="section-header">
-          <span className="section-number">04.</span>
+          <span className="section-number">06.</span>
           <p className="section-tag">CONTACTO</p>
         </div>
 
         <div className="contact-content">
-          <p className="contact-small">¿TIENES UN PROYECTO O UNA OPORTUNIDAD?</p>
+
+          <p className="contact-small">
+            ¿TIENES UN PROYECTO O UNA OPORTUNIDAD?
+          </p>
 
           <h2>
             Construyamos algo
@@ -276,50 +851,80 @@ function App() {
           </h2>
 
           <p className="contact-description">
-            Estoy abierta a oportunidades junior, proyectos y colaboraciones
-            relacionadas con QA, testing de APIs y desarrollo de software.
+            Estoy abierta a oportunidades profesionales,
+            proyectos y colaboraciones relacionadas con
+            desarrollo de software, Quality Assurance
+            y tecnología.
           </p>
 
           <div className="contact-actions">
+
             <a
               href="mailto:tahilynlumbsden@gmail.com"
               className="primary-button"
             >
-              Enviar correo
+              Enviar correo ↗
             </a>
 
             <a
               href="https://github.com/Lumbsden"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="secondary-button"
             >
-              GitHub
+              Ver GitHub ↗
             </a>
+
           </div>
+
+          <p
+            style={{
+              color: '#aaa6b8',
+              marginTop: '30px',
+              fontSize: '0.9rem',
+            }}
+          >
+            Panamá · Disponible para oportunidades remotas
+          </p>
+
         </div>
       </section>
+
+
+      {/* FOOTER */}
+
       <footer className="footer">
+
         <div className="footer-content">
+
           <div>
             <strong>TL.</strong>
-            <p>QA Tester & Junior Software Developer</p>
+            <p>Software Developer & QA Tester</p>
           </div>
 
           <div className="footer-links">
-            <a href="#inicio">Inicio</a>
-            <a href="#sobre-mi">Sobre mí</a>
-            <a href="#skills">Habilidades</a>
-            <a href="#proyectos">Proyectos</a>
-            <a href="#contacto">Contacto</a>
+            {navigation.map((item) => (
+              <a key={item.href} href={item.href}>
+                {item.title}
+              </a>
+            ))}
           </div>
+
         </div>
 
         <div className="footer-bottom">
-          <span>© 2026 Tahilyn Lumbsden</span>
-          <span>Construido con React + TypeScript</span>
+
+          <span>
+            © {new Date().getFullYear()} Tahilyn Lumbsden
+          </span>
+
+          <span>
+            Diseñado y desarrollado con React + TypeScript
+          </span>
+
         </div>
       </footer>
+
     </main>
   )
 }
